@@ -74,12 +74,12 @@ I am a B.Tech Computer Science and Engineering student at JIS University, explor
 </div>
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api?username=imtiazsarkar863&show_icons=true&theme=tokyonight&hide_border=true&include_all_commits=true&count_private=true&cache_seconds=1800" width="49%" alt="GitHub statistics">
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/stats?username=imtiazsarkar863&theme=tokyonight" width="49%" alt="GitHub statistics">
   <img src="https://github-readme-streak-stats.herokuapp.com/?user=imtiazsarkar863&theme=tokyonight&hide_border=true" width="49%" alt="GitHub contribution streak">
 </p>
 
 <p align="center">
-  <img src="https://github-readme-stats.vercel.app/api/top-langs/?username=imtiazsarkar863&theme=tokyonight&hide_border=true&layout=compact&langs_count=8&cache_seconds=1800" width="49%" alt="Most-used languages">
+  <img src="https://github-profile-summary-cards.vercel.app/api/cards/repos-per-language?username=imtiazsarkar863&theme=tokyonight" width="49%" alt="Repositories per language">
   <img src="https://github-readme-activity-graph.vercel.app/graph?username=imtiazsarkar863&theme=tokyo-night&hide_border=true&area=true" width="49%" alt="GitHub contribution graph">
 </p>
 
