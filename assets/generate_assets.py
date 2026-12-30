@@ -97,44 +97,32 @@ def make_hero(frames_count=24):
         draw.text((66, 299), "FOCUS  C++  /  PYTHON  /  DSA  /  AI", font=SMALL, fill=(210, 245, 255, 255))
 
         cycle = i % 36
-        progress = cycle / 35
-        progress = max(0.0, min(1.0, progress))
+        progress = max(0.0, min(1.0, (cycle - 6) / 22))
 
         portrait_x, portrait_y = 541, 48
         grid_cols = grid_rows = 24
         cell = 12
         gap = 1
-        revealed = int(grid_cols * grid_rows * progress)
+
         for gy in range(grid_rows):
             for gx in range(grid_cols):
-                idx = gy * grid_cols + gx
                 x = portrait_x + gx * (cell + gap)
                 y = portrait_y + gy * (cell + gap)
+                level = (gx * 7 + gy * 3) % 5
+                empty = ((20, 49, 73, 255), (24, 62, 82, 255), (27, 76, 88, 255),
+                         (31, 90, 96, 255), (38, 105, 110, 255))[level]
+                draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=2,
+                                        fill=empty, outline=(62, 125, 145, 120), width=1)
 
-                if idx < revealed:
-                    ax = gx * 190 // grid_cols
-                    ay = gy * 190 // grid_rows
-                    aw = max(1, 190 // grid_cols)
-                    ah = max(1, 190 // grid_rows)
-                    tile = avatar.crop((ax, ay, min(190, ax + aw), min(190, ay + ah))).resize((cell, cell), Image.Resampling.LANCZOS)
-                    image.paste(tile, (x, y))
-                    draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=2,
-                                            outline=(135, 238, 255, 115), width=1)
-                else:
-                    level = (gx * 7 + gy * 3) % 5
-                    empty = ((20, 49, 73, 255), (24, 62, 82, 255), (27, 76, 88, 255),
-                             (31, 90, 96, 255), (38, 105, 110, 255))[level]
-                    draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=2,
-                                            fill=empty, outline=(62, 125, 145, 120), width=1)
-
-        if cycle < 35:
-            scan_row = int(progress * grid_rows)
-            scan_y = portrait_y + scan_row * (cell + gap)
-            draw.line((portrait_x - 8, scan_y, portrait_x + grid_cols * (cell + gap) + 8, scan_y),
-                      fill=(150, 246, 255, 210), width=2)
-            for gx in range(0, grid_cols, 3):
-                sx = portrait_x + gx * (cell + gap)
-                draw.ellipse((sx - 3, scan_y - 3, sx + 3, scan_y + 3), fill=(180, 255, 240, 220))
+        if progress > 0:
+            portrait_size = grid_cols * (cell + gap) - gap
+            portrait_full = ImageOps.fit(avatar, (portrait_size, portrait_size), method=Image.Resampling.LANCZOS)
+            portrait_full = portrait_full.convert("RGBA")
+            alpha = portrait_full.getchannel("A").point(lambda value: int(value * progress))
+            portrait_full.putalpha(alpha)
+            image_rgba = image.convert("RGBA")
+            image_rgba.alpha_composite(portrait_full, (portrait_x, portrait_y))
+            image = image_rgba.convert("RGB")
 
         frames.append(image)
     return frames
