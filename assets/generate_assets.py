@@ -3,7 +3,7 @@ import math
 import random
 import sys
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
 OUT = Path(__file__).resolve().parent
@@ -66,17 +66,12 @@ def save_gif(frames, name, duration=90):
 
 def make_hero(frames_count=44):
     frames = []
-    ascii_lines = [
-        "        .--------.        ",
-        "      /  ( ^  ^ )  \\      ",
-        "     |      --      |     ",
-        "     |   \\______/   |     ",
-        "      \\  [coder]   /      ",
-        "       '---/||\\---'       ",
-        "      {== CSE/AI ==}      ",
-        "      /  /|  |\\  \\        ",
-        "     /__/ |__| \\__\\       ",
-    ]
+    avatar_path = OUT / "avatar.jpg"
+    avatar = Image.open(avatar_path).convert("RGB")
+    avatar = ImageOps.fit(avatar, (190, 190), method=Image.Resampling.LANCZOS)
+    avatar_mask = Image.new("L", avatar.size, 0)
+    avatar_mask_draw = ImageDraw.Draw(avatar_mask)
+    avatar_mask_draw.rounded_rectangle((0, 0, 189, 189), radius=28, fill=255)
     for i in range(frames_count):
         phase = i * math.tau / frames_count
         image = gradient(W, H, phase)
@@ -101,16 +96,59 @@ def make_hero(frames_count=44):
         draw.rounded_rectangle((46, 286, 410, 338), radius=24, fill=(20, 84, 120, 90), outline=(92, 221, 255, pulse + 120), width=2)
         draw.text((66, 299), "FOCUS  C++  /  PYTHON  /  DSA  /  AI", font=SMALL, fill=(210, 245, 255, 255))
 
-        panel = (690, 52, 852, 318)
-        draw.rounded_rectangle(panel, radius=24, fill=(5, 18, 42, 180), outline=(85, 219, 255, 180), width=2)
-        top = 78
-        blink = "O" if int(i / 4) % 2 else "o"
-        for j, line in enumerate(ascii_lines):
-            live = line.replace("^", blink)
-            draw.text((704, top + j * 22), live, font=MONO, fill=(110, 232, 255, 255))
+        panel = (650, 50, 858, 350)
+        draw.rounded_rectangle(panel, radius=28, fill=(5, 18, 42, 180), outline=(85, 219, 255, 180), width=2)
+        draw.text((670, 64), "IDENTITY  //  BUILDING", font=SMALL, fill=(117, 209, 238, 255))
 
-        eye = int((math.sin(phase * 1.5) + 1) * 12)
-        draw.ellipse((820 - eye, 78, 824 - eye, 82), fill=(118, 255, 220, 220))
+        cycle = i % 36
+        progress = cycle / 35
+        progress = max(0.0, min(1.0, progress))
+
+        portrait_x, portrait_y = 659, 100
+        grid_cols = grid_rows = 14
+        cell = 13
+        gap = 1
+        revealed = int(grid_cols * grid_rows * progress)
+        for gy in range(grid_rows):
+            for gx in range(grid_cols):
+                idx = gy * grid_cols + gx
+                x = portrait_x + gx * (cell + gap)
+                y = portrait_y + gy * (cell + gap)
+
+                if idx < revealed:
+                    ax = gx * 190 // grid_cols
+                    ay = gy * 190 // grid_rows
+                    aw = max(1, 190 // grid_cols)
+                    ah = max(1, 190 // grid_rows)
+                    tile = avatar.crop((ax, ay, min(190, ax + aw), min(190, ay + ah))).resize((cell, cell), Image.Resampling.LANCZOS)
+                    image.paste(tile, (x, y))
+                    draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=2,
+                                            outline=(135, 238, 255, 115), width=1)
+                else:
+                    level = (gx * 7 + gy * 3) % 5
+                    empty = ((20, 49, 73, 255), (24, 62, 82, 255), (27, 76, 88, 255),
+                             (31, 90, 96, 255), (38, 105, 110, 255))[level]
+                    draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=2,
+                                            fill=empty, outline=(62, 125, 145, 120), width=1)
+
+        if cycle < 35:
+            scan_row = int(progress * grid_rows)
+            scan_y = portrait_y + scan_row * (cell + gap)
+            draw.line((portrait_x - 8, scan_y, portrait_x + 198, scan_y),
+                      fill=(150, 246, 255, 210), width=2)
+            for gx in range(0, grid_cols, 3):
+                sx = portrait_x + gx * (cell + gap)
+                draw.ellipse((sx - 3, scan_y - 3, sx + 3, scan_y + 3), fill=(180, 255, 240, 220))
+
+        draw.rounded_rectangle((659, 100, 849, 290), radius=28, outline=(115, 221, 255, 210), width=2)
+
+        status = "CREATING IMAGE" if cycle < 35 else "IMAGE READY"
+        status_font = font(11, bold=True)
+        bbox = draw.textbbox((0, 0), status, font=status_font)
+        status_w = bbox[2] - bbox[0]
+        status_x = 754 - status_w // 2
+        draw.rounded_rectangle((684, 306, 824, 334), radius=14, fill=(12, 54, 82, 210), outline=(82, 200, 235, 150), width=1)
+        draw.text((status_x, 314), status, font=status_font, fill=(205, 247, 255, 255))
         frames.append(image)
     return frames
 
@@ -310,6 +348,9 @@ def make_channel():
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    if len(sys.argv) > 1 and sys.argv[1] == "--hero":
+        save_gif(make_hero(), "hero-wow.gif", 70)
+        return
     if len(sys.argv) > 1 and sys.argv[1] == "--channel":
         save_gif(make_channel(), "channel-wow.gif", 90)
         return
