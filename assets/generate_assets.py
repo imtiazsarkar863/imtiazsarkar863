@@ -64,7 +64,7 @@ def save_gif(frames, name, duration=90):
     )
 
 
-def make_hero(frames_count=44):
+def make_hero(frames_count=24):
     frames = []
     avatar_path = OUT / "avatar.jpg"
     avatar = Image.open(avatar_path).convert("RGB")
