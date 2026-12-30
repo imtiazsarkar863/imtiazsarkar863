@@ -28,7 +28,7 @@ I am a B.Tech Computer Science and Engineering student at JIS University, explor
 
 ---
 
-## Animated Technology Stack
+## Technology Stack
 
 <div align="center">
   <img src="assets/stack-wow.gif" width="100%" alt="Animated technology stack">
