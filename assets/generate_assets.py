@@ -101,8 +101,8 @@ def make_hero(frames_count=24):
         progress = max(0.0, min(1.0, progress))
 
         portrait_x, portrait_y = 541, 48
-        grid_cols = grid_rows = 20
-        cell = 14
+        grid_cols = grid_rows = 24
+        cell = 12
         gap = 1
         revealed = int(grid_cols * grid_rows * progress)
         for gy in range(grid_rows):
@@ -111,28 +111,21 @@ def make_hero(frames_count=24):
                 x = portrait_x + gx * (cell + gap)
                 y = portrait_y + gy * (cell + gap)
 
-                wave = math.sin(gx * 0.72 + gy * 0.48)
-                mask_threshold = revealed
-                center = (gx - 9.5) ** 2 + (gy - 9.5) ** 2
-                is_visible = center < 145
-                if idx < mask_threshold and is_visible:
+                if idx < revealed:
                     ax = gx * 190 // grid_cols
                     ay = gy * 190 // grid_rows
                     aw = max(1, 190 // grid_cols)
                     ah = max(1, 190 // grid_rows)
                     tile = avatar.crop((ax, ay, min(190, ax + aw), min(190, ay + ah))).resize((cell, cell), Image.Resampling.LANCZOS)
                     image.paste(tile, (x, y))
-                    draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=3,
-                                            outline=(205, 238, 235, 100), width=1)
+                    draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=2,
+                                            outline=(135, 238, 255, 115), width=1)
                 else:
-                    if is_visible:
-                        level = int((gx * 3 + gy * 5 + (1 if wave > 0.25 else 0)) % 5)
-                        empty = ((22, 45, 68, 255), (22, 58, 82, 255), (24, 79, 92, 255),
-                                 (28, 104, 103, 255), (36, 128, 119, 255))[level]
-                    else:
-                        empty = (14, 30, 50, 255)
-                    draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=3,
-                                            fill=empty, outline=(67, 112, 132, 85), width=1)
+                    level = (gx * 7 + gy * 3) % 5
+                    empty = ((20, 49, 73, 255), (24, 62, 82, 255), (27, 76, 88, 255),
+                             (31, 90, 96, 255), (38, 105, 110, 255))[level]
+                    draw.rounded_rectangle((x, y, x + cell - 1, y + cell - 1), radius=2,
+                                            fill=empty, outline=(62, 125, 145, 120), width=1)
 
         if cycle < 35:
             scan_row = int(progress * grid_rows)
