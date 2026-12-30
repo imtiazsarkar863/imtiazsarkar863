@@ -52,16 +52,17 @@ def glowing_line(draw, points, color, width=2):
     draw.line(points, fill=color, width=width)
 
 
-def save_gif(frames, name, duration=90):
-    frames[0].save(
-        OUT / name,
-        save_all=True,
-        append_images=frames[1:],
-        duration=duration,
-        loop=0,
-        optimize=True,
-        disposal=2,
-    )
+def save_gif(frames, name, duration=90, loop=0):
+    save_kwargs = {
+        "save_all": True,
+        "append_images": frames[1:],
+        "duration": duration,
+        "optimize": True,
+        "disposal": 2,
+    }
+    if loop is not None:
+        save_kwargs["loop"] = loop
+    frames[0].save(OUT / name, **save_kwargs)
 
 
 def make_hero(frames_count=24):
@@ -324,7 +325,7 @@ def make_channel():
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if len(sys.argv) > 1 and sys.argv[1] == "--hero":
-        save_gif(make_hero(), "hero-wow.gif", 70)
+        save_gif(make_hero(), "hero-wow.gif", 70, loop=None)
         return
     if len(sys.argv) > 1 and sys.argv[1] == "--channel":
         save_gif(make_channel(), "channel-wow.gif", 90)
