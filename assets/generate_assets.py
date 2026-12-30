@@ -100,7 +100,7 @@ def make_hero(frames_count=44):
         progress = cycle / 35
         progress = max(0.0, min(1.0, progress))
 
-        portrait_x, portrait_y = 470, 0
+        portrait_x, portrait_y = 470, 28
         grid_cols = grid_rows = 24
         cell = 16
         gap = 1
