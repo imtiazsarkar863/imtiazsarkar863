@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="assets/hero-wow.gif" width="100%" alt="Animated IMTIAZ SARKAR WOW profile identity">
+  <img src="assets/hero-wow.gif?v=da69bf2" width="100%" alt="Animated IMTIAZ SARKAR WOW profile identity">
 </div>
 
 <h1 align="center">IMTIAZ SARKAR</h1>
