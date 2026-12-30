@@ -96,9 +96,6 @@ def make_hero(frames_count=44):
         draw.rounded_rectangle((46, 286, 410, 338), radius=24, fill=(20, 84, 120, 90), outline=(92, 221, 255, pulse + 120), width=2)
         draw.text((66, 299), "FOCUS  C++  /  PYTHON  /  DSA  /  AI", font=SMALL, fill=(210, 245, 255, 255))
 
-        panel = (568, 42, 858, 358)
-        draw.rounded_rectangle(panel, radius=28, fill=(5, 18, 42, 180), outline=(85, 219, 255, 180), width=2)
-
         cycle = i % 36
         progress = cycle / 35
         progress = max(0.0, min(1.0, progress))
@@ -139,15 +136,6 @@ def make_hero(frames_count=44):
                 sx = portrait_x + gx * (cell + gap)
                 draw.ellipse((sx - 3, scan_y - 3, sx + 3, scan_y + 3), fill=(180, 255, 240, 220))
 
-        draw.rounded_rectangle((586, 66, 852, 332), radius=28, outline=(115, 221, 255, 210), width=2)
-
-        status = "CREATING IMAGE" if cycle < 35 else "IMAGE READY"
-        status_font = font(11, bold=True)
-        bbox = draw.textbbox((0, 0), status, font=status_font)
-        status_w = bbox[2] - bbox[0]
-        status_x = 713 - status_w // 2
-        draw.rounded_rectangle((641, 326, 785, 350), radius=12, fill=(12, 54, 82, 210), outline=(82, 200, 235, 150), width=1)
-        draw.text((status_x, 334), status, font=status_font, fill=(205, 247, 255, 255))
         frames.append(image)
     return frames
 
